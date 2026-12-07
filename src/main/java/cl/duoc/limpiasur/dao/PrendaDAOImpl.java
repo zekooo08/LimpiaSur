@@ -219,26 +219,20 @@ public class PrendaDAOImpl implements PrendaDAO {
         ps.setDouble(6, prenda.getPeso());
         ps.setInt(7, prenda.getUrgenciaDias());
         ps.setString(8, prenda.getEstado().getEtiqueta());
+        ps.setNull(9, Types.VARCHAR);
+        ps.setNull(10, Types.INTEGER);
+        ps.setNull(11, Types.VARCHAR);
+        ps.setNull(12, Types.BOOLEAN);
+        ps.setNull(13, Types.VARCHAR);
+        ps.setNull(14, Types.VARCHAR);
 
         if (prenda instanceof PrendaCotidiana cotidiana) {
             ps.setString(9, cotidiana.getTipoTela());
             ps.setInt(10, cotidiana.getCantidadManchas());
-            ps.setNull(11, Types.VARCHAR);
-            ps.setNull(12, Types.BOOLEAN);
-            ps.setNull(13, Types.VARCHAR);
-            ps.setNull(14, Types.VARCHAR);
         } else if (prenda instanceof RopaCamaHogar camaHogar) {
-            ps.setNull(9, Types.VARCHAR);
-            ps.setNull(10, Types.INTEGER);
             ps.setString(11, camaHogar.getTamano());
             ps.setBoolean(12, camaHogar.isDesmanchadoProfundo());
-            ps.setNull(13, Types.VARCHAR);
-            ps.setNull(14, Types.VARCHAR);
         } else if (prenda instanceof PrendaDelicada delicada) {
-            ps.setNull(9, Types.VARCHAR);
-            ps.setNull(10, Types.INTEGER);
-            ps.setNull(11, Types.VARCHAR);
-            ps.setNull(12, Types.BOOLEAN);
             ps.setString(13, delicada.getTipoCuidado());
             ps.setString(14, delicada.getNivelFragilidad());
         } else {

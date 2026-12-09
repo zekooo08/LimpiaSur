@@ -17,10 +17,13 @@ public class ClienteRepository {
         return dao.obtenerTodos();
     }
 
-    public void insertar(Cliente cliente ) throws PersistenciaException {
+    public void insertar(Cliente cliente) throws PersistenciaException {
         dao.insertar(cliente);
     }
     public void actualizar(Cliente cliente) throws PersistenciaException {
         dao.actualizar(cliente);
+    }
+    public void eliminar(int id) throws PersistenciaException {
+        dao.eliminar(id);
     }
 }

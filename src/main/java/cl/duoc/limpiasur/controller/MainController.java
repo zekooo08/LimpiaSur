@@ -1,6 +1,6 @@
 package cl.duoc.limpiasur.controller;
 
-import cl.duoc.limpiasur.dao.ClienteDAO;
+
 import cl.duoc.limpiasur.dao.ClienteDAOImpl;
 import cl.duoc.limpiasur.dao.PersistenciaException;
 import cl.duoc.limpiasur.dao.PrendaDAO;
@@ -11,6 +11,7 @@ import cl.duoc.limpiasur.model.Prenda;
 import cl.duoc.limpiasur.model.PrendaCotidiana;
 import cl.duoc.limpiasur.model.PrendaDelicada;
 import cl.duoc.limpiasur.model.RopaCamaHogar;
+import cl.duoc.limpiasur.repository.ClienteRepository;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -28,7 +29,7 @@ import java.util.Locale;
 
 public class MainController {
 
-    private final ClienteDAO clienteDAO = new ClienteDAOImpl();
+    private final ClienteRepository clienteRepository = new ClienteRepository(new ClienteDAOImpl());
     private final PrendaDAO prendaDAO = new PrendaDAOImpl();
 
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
@@ -260,13 +261,13 @@ public class MainController {
 
         try {
             if (clienteEnEdicion == null) {
-                clienteDAO.insertar(cliente);
+                clienteRepository.insertar(cliente);
                 cargarClientes();
                 limpiarFormularioCliente();
                 mostrarExito("Cliente " + cliente.getNombreCompleto() + " registrado correctamente.");
             } else {
                 cliente.setId(clienteEnEdicion.getId());
-                clienteDAO.actualizar(cliente);
+                clienteRepository.actualizar(cliente);
                 cargarClientes();
                 cargarPrendas();
                 limpiarFormularioCliente();
@@ -310,7 +311,7 @@ public class MainController {
             return;
         }
         try {
-            clienteDAO.eliminar(seleccionado.getId());
+            clienteRepository.eliminar(seleccionado.getId());
             if (clienteEnEdicion != null && clienteEnEdicion.getId() == seleccionado.getId()) {
                 limpiarFormularioCliente();
             }
@@ -325,7 +326,7 @@ public class MainController {
 
     private void cargarClientes() {
         try {
-            List<Cliente> clientes = clienteDAO.obtenerTodos();
+            List<Cliente> clientes = clienteRepository.obtenerTodos();
             tablaClientes.setItems(FXCollections.observableArrayList(clientes));
             cbCliente.setItems(FXCollections.observableArrayList(clientes));
         } catch (PersistenciaException e) {

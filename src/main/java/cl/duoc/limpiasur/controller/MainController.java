@@ -1,6 +1,5 @@
 package cl.duoc.limpiasur.controller;
 
-
 import cl.duoc.limpiasur.dao.ClienteDAOImpl;
 import cl.duoc.limpiasur.dao.PersistenciaException;
 import cl.duoc.limpiasur.dao.PrendaDAO;
@@ -15,6 +14,9 @@ import cl.duoc.limpiasur.repository.ClienteRepository;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -23,6 +25,13 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
+import java.io.IOException;
 
 import java.util.List;
 import java.util.Locale;
@@ -55,6 +64,9 @@ public class MainController {
     @FXML private Button btnRegistrarPrenda;
     @FXML private Button btnCancelarPrenda;
 
+    @FXML private TextField txtBuscarPrenda;
+    @FXML private ComboBox<String> cbFiltroEstado;
+
     @FXML private TableView<Prenda> tablaPrendas;
     @FXML private TableColumn<Prenda, Integer> colPrendaId;
     @FXML private TableColumn<Prenda, String> colTicket;
@@ -80,6 +92,9 @@ public class MainController {
     @FXML private TableColumn<Cliente, String> colTelefono;
 
     @FXML private Label lblMensaje;
+
+    private final ObservableList<Prenda> listaPrendas = FXCollections.observableArrayList();
+    private FilteredList<Prenda> prendasFiltradas;
 
     private Prenda prendaEnEdicion;
     private Cliente clienteEnEdicion;
@@ -109,7 +124,22 @@ public class MainController {
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado().getEtiqueta()));
         colCosto.setCellValueFactory(c ->
                 new SimpleStringProperty(formatearCosto(c.getValue().calcularCostoEstimado())));
-        tablaPrendas.setPlaceholder(new Label("No hay órdenes de servicio registradas en LimpiaSur."));
+        tablaPrendas.setPlaceholder(new Label("No hay órdenes de servicio que coincidan con el filtro."));
+
+        // Filtrado dinámico en tiempo real con FilteredList + SortedList
+        prendasFiltradas = new FilteredList<>(listaPrendas, p -> true);
+        SortedList<Prenda> prendasOrdenadas = new SortedList<>(prendasFiltradas);
+        prendasOrdenadas.comparatorProperty().bind(tablaPrendas.comparatorProperty());
+        tablaPrendas.setItems(prendasOrdenadas);
+
+        cbFiltroEstado.getItems().add("Todos");
+        for (EstadoPrenda estado : EstadoPrenda.values()) {
+            cbFiltroEstado.getItems().add(estado.getEtiqueta());
+        }
+        cbFiltroEstado.setValue("Todos");
+
+        txtBuscarPrenda.textProperty().addListener((obs, anterior, actual) -> aplicarFiltroPrendas());
+        cbFiltroEstado.valueProperty().addListener((obs, anterior, actual) -> aplicarFiltroPrendas());
 
         // Columnas de tabla de clientes
         colClienteId.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getId()));
@@ -125,6 +155,40 @@ public class MainController {
     }
 
     // --------------------------------------------------------- acciones prendas
+
+    @FXML
+    private void onLimpiarFiltroPrendas() {
+        txtBuscarPrenda.clear();
+        cbFiltroEstado.setValue("Todos");
+    }
+
+    private void aplicarFiltroPrendas() {
+        String texto = txtBuscarPrenda.getText() == null
+                ? ""
+                : txtBuscarPrenda.getText().trim().toLowerCase(LOCALE_CL);
+        String estadoSeleccionado = cbFiltroEstado.getValue();
+
+        prendasFiltradas.setPredicate(prenda -> {
+            boolean coincideEstado = estadoSeleccionado == null
+                    || "Todos".equals(estadoSeleccionado)
+                    || prenda.getEstado().getEtiqueta().equalsIgnoreCase(estadoSeleccionado);
+
+            if (!coincideEstado) {
+                return false;
+            }
+            if (texto.isEmpty()) {
+                return true;
+            }
+            return contieneTexto(prenda.getCodigoTicket(), texto)
+                    || contieneTexto(prenda.getCliente().getNombreCompleto(), texto)
+                    || contieneTexto(prenda.getDescripcion(), texto)
+                    || contieneTexto(prenda.getTipo(), texto);
+        });
+    }
+
+    private boolean contieneTexto(String valor, String busqueda) {
+        return valor != null && valor.toLowerCase(LOCALE_CL).contains(busqueda);
+    }
 
     @FXML
     private void onRegistrarPrenda() {
@@ -321,6 +385,65 @@ public class MainController {
             mostrarError(e.getMessage());
         }
     }
+    @FXML
+    private void onNuevoClienteModal() {
+        Cliente resultado = abrirModalCliente(null);
+        if (resultado == null) {
+            return;
+        }
+        try {
+            clienteRepository.insertar(resultado);
+            cargarClientes();
+            mostrarExito("Cliente " + resultado.getNombreCompleto() + " registrado desde ventana modal.");
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onEditarClienteModal() {
+        Cliente seleccionado = tablaClientes.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Selecciona un cliente de la tabla para editar en ventana.");
+            return;
+        }
+        Cliente resultado = abrirModalCliente(seleccionado);
+        if (resultado == null) {
+            return;
+        }
+        try {
+            clienteRepository.actualizar(resultado);
+            cargarClientes();
+            cargarPrendas();
+            mostrarExito("Cliente " + resultado.getNombreCompleto() + " actualizado desde ventana modal.");
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    private Cliente abrirModalCliente(Cliente clienteInicial) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/cl/duoc/limpiasur/view/cliente-form-view.fxml"));
+            Parent root = loader.load();
+
+            ClienteFormController controller = loader.getController();
+            controller.cargarCliente(clienteInicial);
+
+            Stage modal = new Stage();
+            modal.setTitle(clienteInicial == null ? "Nuevo cliente — LimpiaSur" : "Editar cliente — LimpiaSur");
+            modal.initModality(Modality.WINDOW_MODAL);
+            modal.initOwner(tablaClientes.getScene().getWindow());
+            modal.setResizable(false);
+            modal.setScene(new Scene(root));
+            modal.showAndWait();
+
+            return controller.getClienteResultado();
+        } catch (IOException e) {
+            mostrarError("No se pudo abrir el formulario de cliente: " + e.getMessage());
+            return null;
+        }
+    }
 
     // ------------------------------------------------------------------- apoyo
 
@@ -338,9 +461,10 @@ public class MainController {
 
     private void cargarPrendas() {
         try {
-            tablaPrendas.setItems(FXCollections.observableArrayList(prendaDAO.obtenerTodos()));
+            listaPrendas.setAll(prendaDAO.obtenerTodos());
+            aplicarFiltroPrendas();
         } catch (PersistenciaException e) {
-            tablaPrendas.getItems().clear();
+            listaPrendas.clear();
             mostrarError("Error al leer órdenes: " + e.getMessage());
         }
     }

@@ -21,7 +21,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="cl.duoc.limpiasur.controller.MainController"
-            prefWidth="1100" prefHeight="680">
+            prefWidth="1260" prefHeight="680">
 
     <top>
         <VBox spacing="4" style="-fx-padding: 12 16 8 16;">
@@ -135,6 +135,16 @@
                     </ScrollPane>
 
                     <VBox spacing="8" HBox.hgrow="ALWAYS">
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Buscar:"/>
+                            <TextField fx:id="txtBuscarPrenda"
+                                       promptText="Ticket, cliente, descripción o tipo..."
+                                       HBox.hgrow="ALWAYS"/>
+                            <Label text="Estado:"/>
+                            <ComboBox fx:id="cbFiltroEstado" prefWidth="145"/>
+                            <Button text="Limpiar filtro" onAction="#onLimpiarFiltroPrendas"/>
+                        </HBox>
+
                         <TableView fx:id="tablaPrendas" VBox.vgrow="ALWAYS">
                             <columns>
                                 <TableColumn fx:id="colPrendaId" text="ID" prefWidth="42"/>

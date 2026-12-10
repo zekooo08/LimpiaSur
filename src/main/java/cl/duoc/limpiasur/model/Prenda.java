@@ -142,6 +142,14 @@ public abstract class Prenda implements ServicioTextil {
         return calcularCostoBase() + calcularRecargoExpress();
     }
 
+    public double calcularCostoEstimado(double porcentajeDescuento) {
+        if (porcentajeDescuento < 0 || porcentajeDescuento > 50) {
+            throw new IllegalArgumentException("El porcentaje de descuento debe estar entre 0 y 50.");
+        }
+        double total = calcularCostoEstimado();
+        return total - (total * (porcentajeDescuento / 100.0));
+    }
+
     public abstract String getTipo();
 
     public abstract double calcularCostoBase();

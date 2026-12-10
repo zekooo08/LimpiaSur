@@ -213,7 +213,9 @@
                         </TableView>
 
                         <HBox spacing="8">
-                            <Button text="Editar" onAction="#onEditarCliente"/>
+                            <Button text="Nuevo en ventana" onAction="#onNuevoClienteModal" style="-fx-base: #b9dcf0;"/>
+                            <Button text="Editar en ventana" onAction="#onEditarClienteModal"/>
+                            <Button text="Editar aquí" onAction="#onEditarCliente"/>
                             <Button text="Eliminar" onAction="#onEliminarCliente"/>
                         </HBox>
                     </VBox>

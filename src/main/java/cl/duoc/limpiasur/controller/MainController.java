@@ -25,6 +25,13 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
+import java.io.IOException;
 
 import java.util.List;
 import java.util.Locale;
@@ -376,6 +383,65 @@ public class MainController {
             mostrarExito("Cliente " + seleccionado.getNombreCompleto() + " eliminado correctamente.");
         } catch (PersistenciaException e) {
             mostrarError(e.getMessage());
+        }
+    }
+    @FXML
+    private void onNuevoClienteModal() {
+        Cliente resultado = abrirModalCliente(null);
+        if (resultado == null) {
+            return;
+        }
+        try {
+            clienteRepository.insertar(resultado);
+            cargarClientes();
+            mostrarExito("Cliente " + resultado.getNombreCompleto() + " registrado desde ventana modal.");
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onEditarClienteModal() {
+        Cliente seleccionado = tablaClientes.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Selecciona un cliente de la tabla para editar en ventana.");
+            return;
+        }
+        Cliente resultado = abrirModalCliente(seleccionado);
+        if (resultado == null) {
+            return;
+        }
+        try {
+            clienteRepository.actualizar(resultado);
+            cargarClientes();
+            cargarPrendas();
+            mostrarExito("Cliente " + resultado.getNombreCompleto() + " actualizado desde ventana modal.");
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    private Cliente abrirModalCliente(Cliente clienteInicial) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/cl/duoc/limpiasur/view/cliente-form-view.fxml"));
+            Parent root = loader.load();
+
+            ClienteFormController controller = loader.getController();
+            controller.cargarCliente(clienteInicial);
+
+            Stage modal = new Stage();
+            modal.setTitle(clienteInicial == null ? "Nuevo cliente — LimpiaSur" : "Editar cliente — LimpiaSur");
+            modal.initModality(Modality.WINDOW_MODAL);
+            modal.initOwner(tablaClientes.getScene().getWindow());
+            modal.setResizable(false);
+            modal.setScene(new Scene(root));
+            modal.showAndWait();
+
+            return controller.getClienteResultado();
+        } catch (IOException e) {
+            mostrarError("No se pudo abrir el formulario de cliente: " + e.getMessage());
+            return null;
         }
     }
 

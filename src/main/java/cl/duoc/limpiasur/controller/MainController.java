@@ -2,7 +2,6 @@ package cl.duoc.limpiasur.controller;
 
 import cl.duoc.limpiasur.dao.ClienteDAOImpl;
 import cl.duoc.limpiasur.dao.PersistenciaException;
-import cl.duoc.limpiasur.dao.PrendaDAO;
 import cl.duoc.limpiasur.dao.PrendaDAOImpl;
 import cl.duoc.limpiasur.model.Cliente;
 import cl.duoc.limpiasur.model.EstadoPrenda;
@@ -11,6 +10,7 @@ import cl.duoc.limpiasur.model.PrendaCotidiana;
 import cl.duoc.limpiasur.model.PrendaDelicada;
 import cl.duoc.limpiasur.model.RopaCamaHogar;
 import cl.duoc.limpiasur.repository.ClienteRepository;
+import cl.duoc.limpiasur.repository.PrendaRepository;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -39,7 +39,7 @@ import java.util.Locale;
 public class MainController {
 
     private final ClienteRepository clienteRepository = new ClienteRepository(new ClienteDAOImpl());
-    private final PrendaDAO prendaDAO = new PrendaDAOImpl();
+    private final PrendaRepository prendaRepository = new PrendaRepository(new PrendaDAOImpl());
 
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
@@ -202,15 +202,14 @@ public class MainController {
 
         try {
             if (prendaEnEdicion == null) {
-                prendaDAO.insertar(prenda);
+                prendaRepository.insertar(prenda);
                 cargarPrendas();
                 limpiarFormularioPrenda();
                 mostrarExito("Orden " + prenda.getCodigoTicket() + " registrada correctamente.");
             } else {
                 prenda.setId(prendaEnEdicion.getId());
                 prenda.setEstado(prendaEnEdicion.getEstado());
-                prendaDAO.actualizar(prenda);
-                cargarPrendas();
+                prendaRepository.actualizar(prenda);                cargarPrendas();
                 limpiarFormularioPrenda();
                 mostrarExito("Orden " + prenda.getCodigoTicket() + " actualizada correctamente.");
             }
@@ -279,8 +278,7 @@ public class MainController {
 
         EstadoPrenda nuevoEstado = seleccionada.getEstado().siguiente();
         try {
-            prendaDAO.actualizarEstado(seleccionada.getId(), nuevoEstado);
-            cargarPrendas();
+            prendaRepository.actualizarEstado(seleccionada.getId(), nuevoEstado);            cargarPrendas();
             mostrarExito("Orden " + seleccionada.getCodigoTicket()
                     + " actualizada al estado: " + nuevoEstado.getEtiqueta() + ".");
         } catch (PersistenciaException e) {
@@ -296,7 +294,7 @@ public class MainController {
             return;
         }
         try {
-            prendaDAO.eliminar(seleccionada.getId());
+            prendaRepository.eliminar(seleccionada.getId());
             if (prendaEnEdicion != null && prendaEnEdicion.getId() == seleccionada.getId()) {
                 limpiarFormularioPrenda();
             }
@@ -461,7 +459,7 @@ public class MainController {
 
     private void cargarPrendas() {
         try {
-            listaPrendas.setAll(prendaDAO.obtenerTodos());
+            listaPrendas.setAll(prendaRepository.obtenerTodos());
             aplicarFiltroPrendas();
         } catch (PersistenciaException e) {
             listaPrendas.clear();

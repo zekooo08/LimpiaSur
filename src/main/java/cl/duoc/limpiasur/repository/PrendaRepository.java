@@ -1,28 +1,36 @@
 package cl.duoc.limpiasur.repository;
 
-import cl.duoc.limpiasur.dao.ClienteDAO;
 import cl.duoc.limpiasur.dao.PersistenciaException;
-import cl.duoc.limpiasur.model.Cliente;
+import cl.duoc.limpiasur.dao.PrendaDAO;
+import cl.duoc.limpiasur.model.EstadoPrenda;
+import cl.duoc.limpiasur.model.Prenda;
 
 import java.util.List;
 
-public class ClienteRepository {
+public class PrendaRepository {
 
-    private final ClienteDAO dao;
+    private final PrendaDAO dao;
 
-    public ClienteRepository(ClienteDAO dao) {
+    public PrendaRepository(PrendaDAO dao) {
         this.dao = dao;
     }
-    public List<Cliente> obtenerTodos() throws PersistenciaException {
+
+    public List<Prenda> obtenerTodos() throws PersistenciaException {
         return dao.obtenerTodos();
     }
 
-    public void insertar(Cliente cliente) throws PersistenciaException {
-        dao.insertar(cliente);
+    public void insertar(Prenda prenda) throws PersistenciaException {
+        dao.insertar(prenda);
     }
-    public void actualizar(Cliente cliente) throws PersistenciaException {
-        dao.actualizar(cliente);
+
+    public void actualizar(Prenda prenda) throws PersistenciaException {
+        dao.actualizar(prenda);
     }
+
+    public void actualizarEstado(int id, EstadoPrenda nuevoEstado) throws PersistenciaException {
+        dao.actualizarEstado(id, nuevoEstado);
+    }
+
     public void eliminar(int id) throws PersistenciaException {
         dao.eliminar(id);
     }

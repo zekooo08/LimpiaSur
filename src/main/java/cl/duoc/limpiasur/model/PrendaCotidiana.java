@@ -50,6 +50,10 @@ public class PrendaCotidiana extends Prenda {
     }
 
     @Override
+    public int getCapacidadMaxima() {
+        return CAPACIDAD_MAXIMA;
+    }
+    @Override
     public double calcularCostoBase() {
         return COSTO_BASE + (cantidadManchas * COSTO_POR_MANCHA);
     }

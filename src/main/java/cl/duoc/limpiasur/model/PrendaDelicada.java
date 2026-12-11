@@ -56,6 +56,10 @@ public class PrendaDelicada extends Prenda {
     }
 
     @Override
+    public int getCapacidadMaxima() {
+        return CAPACIDAD_MAXIMA;
+    }
+    @Override
     public double calcularCostoBase() {
         double costo = switch (tipoCuidado) {
             case "Lavado en seco" -> COSTO_LAVADO_SECO;

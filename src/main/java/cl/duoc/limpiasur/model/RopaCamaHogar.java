@@ -49,6 +49,10 @@ public class RopaCamaHogar extends Prenda {
     }
 
     @Override
+    public int getCapacidadMaxima() {
+        return CAPACIDAD_MAXIMA;
+    }
+    @Override
     public double calcularCostoBase() {
         double costo = switch (tamano) {
             case "Plaza y media" -> COSTO_PLAZA_Y_MEDIA;

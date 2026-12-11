@@ -1,13 +1,17 @@
 package cl.duoc.limpiasur.model;
 
 import java.util.Objects;
-
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
 public class Cliente {
 
     private int id;
     private String rut;
     private String nombreCompleto;
     private String telefono;
+    private final List<Prenda> prendas = new ArrayList<>();
 
     public Cliente(String rut, String nombreCompleto, String telefono) {
         setRut(rut);
@@ -62,7 +66,47 @@ public class Cliente {
         }
         this.telefono = telefono.trim();
     }
+    public List<Prenda> getPrendas() {
+        return Collections.unmodifiableList(prendas);
+    }
 
+    public void agregarPrenda(Prenda prenda) {
+        if (prenda == null) {
+            throw new IllegalArgumentException("La prenda no puede ser nula.");
+        }
+        if (!prendas.contains(prenda)) {
+            prendas.add(prenda);
+        }
+    }
+
+    public boolean quitarPrenda(int idPrenda) {
+        Iterator<Prenda> it = prendas.iterator();
+        while (it.hasNext()) {
+            if (it.next().getId() == idPrenda) {
+                it.remove();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<Prenda> getPrendasPendientes() {
+        return prendas.stream()
+                .filter(p -> p.getEstado() != EstadoPrenda.ENTREGADA)
+                .toList();
+    }
+
+    public boolean tienePrendasPendientes() {
+        return !getPrendasPendientes().isEmpty();
+    }
+
+    public double calcularTotalPendiente() {
+        double total = 0;
+        for (Prenda p : getPrendasPendientes()) {
+            total += p.calcularCostoEstimado();
+        }
+        return total;
+    }
     @Override
     public String toString() {
         return nombreCompleto + " (" + rut + ")";

@@ -88,6 +88,7 @@ public class PrendaDAOImpl implements PrendaDAO {
 
                 prenda.setId(id);
                 prenda.setEstado(estado);
+                cliente.agregarPrenda(prenda);
                 lista.add(prenda);
             }
             return lista;

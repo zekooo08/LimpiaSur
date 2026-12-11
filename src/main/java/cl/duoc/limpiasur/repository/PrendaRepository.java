@@ -14,7 +14,7 @@ public class PrendaRepository {
     public PrendaRepository(PrendaDAO dao) {
         this.dao = dao;
     }
-
+    public static final int MAX_PRENDAS_POR_CLIENTE = 5;
     public List<Prenda> obtenerTodos() throws PersistenciaException {
         return dao.obtenerTodos();
     }

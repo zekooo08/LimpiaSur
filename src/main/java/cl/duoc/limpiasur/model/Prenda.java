@@ -152,5 +152,7 @@ public abstract class Prenda implements ServicioTextil {
 
     public abstract String getTipo();
 
+    public abstract int getCapacidadMaxima();
+
     public abstract double calcularCostoBase();
 }

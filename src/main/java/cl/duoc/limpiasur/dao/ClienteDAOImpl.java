@@ -9,7 +9,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ClienteDAOImpl implements ClienteDAO {
 
@@ -25,18 +27,23 @@ public class ClienteDAOImpl implements ClienteDAO {
                 """;
 
         List<Cliente> lista = new ArrayList<>();
-
+        Map<Integer, Cliente> clientesPorId = new HashMap<>();
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                Cliente cliente = new Cliente(
-                        rs.getString("rut"),
-                        rs.getString("nombre_completo"),
-                        rs.getString("telefono")
-                );
-                cliente.setId(rs.getInt("id"));
+                int idCliente = rs.getInt("cliente_id");
+                Cliente cliente = clientesPorId.get(idCliente);
+                if (cliente == null) {
+                    cliente = new Cliente(
+                            rs.getString("rut"),
+                            rs.getString("nombre_completo"),
+                            rs.getString("telefono")
+                    );
+                    cliente.setId(idCliente);
+                    clientesPorId.put(idCliente, cliente);
+                }
                 lista.add(cliente);
             }
             return lista;
